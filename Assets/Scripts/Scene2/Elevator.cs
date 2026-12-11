@@ -5,21 +5,27 @@ public class Elevator : MonoBehaviour
     public Vector2 pointA;
     public Vector2 pointB;
     public float speed = 2f;
-    private Vector2 target;
-    private bool goingToB = true;
+
+    Rigidbody2D rb;
+    Vector2 target;
+    bool toB = true;
 
     void Start()
     {
+        rb = GetComponent<Rigidbody2D>();
+        rb.isKinematic = true;
         target = pointB;
     }
 
-    void Update()
+    void FixedUpdate()
     {
-        transform.position = Vector2.MoveTowards(transform.position, target, speed * Time.deltaTime);
-        if (Vector2.Distance(transform.position, target) < 0.1f)
+        Vector2 next = Vector2.MoveTowards(rb.position, target, speed * Time.fixedDeltaTime);
+        rb.MovePosition(next);
+
+        if (Vector2.Distance(rb.position, target) < 0.05f)
         {
-            goingToB = !goingToB;
-            target = goingToB ? pointB : pointA;
+            toB = !toB;
+            target = toB ? pointB : pointA;
         }
     }
 }

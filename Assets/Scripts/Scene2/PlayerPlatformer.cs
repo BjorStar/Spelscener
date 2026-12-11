@@ -2,10 +2,13 @@ using UnityEngine;
 
 public class PlayerPlatformer : MonoBehaviour
 {
-    public float moveForce = 25f;
+    [Header("Movement")]
+    public float moveForce = 20f;
     public float maxSpeed = 6f;
     public float jumpForce = 12f;
     public float fallRestartY = -15f;
+
+    [Header("Audio")]
     public AudioClip coinSound;
 
     Rigidbody2D rb;
@@ -17,16 +20,19 @@ public class PlayerPlatformer : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         coinManager = FindObjectOfType<CoinManager>();
 
-        rb.linearDamping = 8f;
+        rb.linearDamping = 6f;
         rb.gravityScale = 2.5f;
+        rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
     }
 
     void Update()
     {
-        float horizontal = Input.GetAxis("Horizontal");
-        if (Mathf.Abs(rb.linearVelocity.x) < maxSpeed || Mathf.Sign(horizontal) != Mathf.Sign(rb.linearVelocity.x))
+        float h = Input.GetAxis("Horizontal");
+
+        if (Mathf.Abs(rb.linearVelocity.x) < maxSpeed || Mathf.Sign(h) != Mathf.Sign(rb.linearVelocity.x))
         {
-            rb.AddForce(new Vector2(horizontal * moveForce, 0f));
+            rb.AddForce(new Vector2(h * moveForce, 0f));
         }
 
         if (Input.GetKeyDown(KeyCode.UpArrow) && isGrounded)
